@@ -26,13 +26,14 @@
 <section id="settings" class="pane hidden"><div class="card"><h2>Accessory module widths</h2><div class="notice">These are starting assumptions, not manufacturer-confirmed specifications. Set the actual module widths for your product range before depending on capacity validation.</div><div id="widthSettings"></div><div class="btnrow"><button class="btn" id="saveWidths">Save widths</button></div></div><div class="card"><h2>Backup & restore</h2><p class="muted">Backup all saved models and settings as a JSON file. Keep a copy before changing phones or clearing browser data.</p><div class="btnrow"><button class="btn" id="backup">Download backup</button><label class="btn secondary" for="restoreFile">Restore backup</label><input class="hidden" id="restoreFile" type="file" accept="application/json"></div></div><div class="card"><h2>Data storage</h2><p class="muted">Data is stored in this browser on this device. It is not automatically synced between devices. Export a backup regularly.</p><button class="btn danger" id="clearAll">Delete all saved data</button></div></section>
 <div class="foot">Switch Box Survey · Works offline after first successful website load and caching.</div></div>
 <script>
-const ACCESSORIES=['5A Switch','5A Socket','15A Switch','15A Socket','AC Breaker','AC Socket','Regulator','Dummy'];
+const ACCESSORIES=['5A Switch','15A Switch','25A Switch','AC Breaker','Dummy','5A Socket','15A Socket','25A Socket','Regulator','Foot Lamp 3M','Foot Lamp 4M'];
 const SIZES=['2M','3M','4M','6M','8M','12M','16M','18M'];
-const DEFAULT_WIDTHS={'5A Switch':1,'5A Socket':2,'15A Switch':1,'15A Socket':2,'AC Breaker':1,'AC Socket':2,'Regulator':1,'Dummy':1};
-let widths=JSON.parse(localStorage.getItem('sbs_widths')||'null')||{...DEFAULT_WIDTHS};
+const DEFAULT_WIDTHS={'5A Switch':1,'15A Switch':1,'25A Switch':1,'AC Breaker':1,'Dummy':1,'5A Socket':2,'15A Socket':2,'25A Socket':2,'Regulator':1,'Foot Lamp 3M':3,'Foot Lamp 4M':4};
+let storedWidths=JSON.parse(localStorage.getItem('sbs_widths')||'null')||{};
+let widths={...DEFAULT_WIDTHS,...storedWidths};
 let records=JSON.parse(localStorage.getItem('sbs_records')||'[]');
 // Migrate earlier versions: site -> fileName; remove brand from records.
-records=records.map(r=>({...r,fileName:r.fileName??r.site??'',size:SIZES.includes(r.size)?r.size:'6M',qty:{'5A Switch':r.qty?.['5A Switch']??r.qty?.['Switch']??0,'5A Socket':r.qty?.['5A Socket']??r.qty?.['6A Socket']??0,'15A Switch':r.qty?.['15A Switch']??0,'15A Socket':r.qty?.['15A Socket']??0,'AC Breaker':r.qty?.['AC Breaker']??0,'AC Socket':r.qty?.['AC Socket']??0,'Regulator':r.qty?.['Regulator']??0,'Dummy':r.qty?.['Dummy']??0},brand:undefined}));
+records=records.map(r=>({...r,fileName:r.fileName??r.site??'',size:SIZES.includes(r.size)?r.size:'6M',qty:{...(r.qty||{}),...Object.fromEntries(ACCESSORIES.map(a=>[a,Number(r.qty?.[a])||0]))},brand:undefined}));
 let editingId=null;
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
