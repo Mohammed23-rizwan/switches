@@ -32,7 +32,7 @@ const DEFAULT_WIDTHS={'5A Switch':1,'5A Socket':2,'15A Switch':1,'15A Socket':2,
 let widths=JSON.parse(localStorage.getItem('sbs_widths')||'null')||{...DEFAULT_WIDTHS};
 let records=JSON.parse(localStorage.getItem('sbs_records')||'[]');
 // Migrate earlier versions: site -> fileName; remove brand from records.
-records=records.map(r=>({...r,fileName:r.fileName??r.site??'',size:SIZES.includes(r.size)?r.size:'6M',boxQty:Math.max(1,Number(r.boxQty)||1),qty:{'5A Switch':r.qty?.['5A Switch']??r.qty?.['Switch']??0,'5A Socket':r.qty?.['5A Socket']??r.qty?.['6A Socket']??0,'15A Switch':r.qty?.['15A Switch']??0,'15A Socket':r.qty?.['15A Socket']??0,'AC Breaker':r.qty?.['AC Breaker']??0,'AC Socket':r.qty?.['AC Socket']??0,'Regulator':r.qty?.['Regulator']??0,'Dummy':r.qty?.['Dummy']??0},brand:undefined}));
+records=records.map(r=>({...r,fileName:r.fileName??r.site??'',size:SIZES.includes(r.size)?r.size:'6M',boxQty:Math.max(0,Number(r.boxQty)||1),qty:{'5A Switch':r.qty?.['5A Switch']??r.qty?.['Switch']??0,'5A Socket':r.qty?.['5A Socket']??r.qty?.['6A Socket']??0,'15A Switch':r.qty?.['15A Switch']??0,'15A Socket':r.qty?.['15A Socket']??0,'AC Breaker':r.qty?.['AC Breaker']??0,'AC Socket':r.qty?.['AC Socket']??0,'Regulator':r.qty?.['Regulator']??0,'Dummy':r.qty?.['Dummy']??0},brand:undefined}));
 let editingId=null;
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
